@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${DB_URL} # Standard JDBC URL format: jdbc:postgresql://[host]:[port]/[database_name]
+    username: ${DB_USERNAME:username}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: org.postgresql.Driver # Optional in newer Spring Boot versions
+    jpa:
+      hibernate:
+        ddl-auto: none # Use 'update' for dev, 'validate' or 'none' for production
+      properties:
+        hibernate:
+          dialect: org.hibernate.dialect.PostgreSQLDialect # Helps Hibernate optimize SQL for PostgreSQL
+      show-sql: true # Logs generated SQL to the console
