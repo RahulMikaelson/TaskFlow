@@ -26,7 +26,7 @@ public class TaskServiceImpl implements TaskService {
     }
 
     public Task findTaskById(UUID taskId){
-        return taskRepo.findById(taskId).orElseThrow(()->new ResourceNotFoundException("TASK_NOT_FOUND","Task not found with id: "+taskId));
+        return taskRepo.findById(taskId).orElseThrow(()->new ResourceNotFoundException("Task not found with id: "+taskId,"TASK_NOT_FOUND"));
     }
 
     @Override

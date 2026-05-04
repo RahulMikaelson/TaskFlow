@@ -1,10 +1,9 @@
 package com.taskflow.api.dtos.error;
 
-import java.time.Instant;
-
 public record ErrorResponse(
-        String errorCode,
-        String errorMessage,
-        Instant timeStamp
+        String title,
+        Integer status,
+        String detail,
+        String instance
 ) {
 }
