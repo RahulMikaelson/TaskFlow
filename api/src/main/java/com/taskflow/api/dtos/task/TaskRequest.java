@@ -15,7 +15,11 @@ public record TaskRequest(
                 example = "Implement CRUD APIs for the task-flow application"
         )
         String taskDescription,
-        @Schema(anyOf = TaskStatus.class)
+        @Schema(
+                description = "Task status",
+                examples = "TODO"
+
+        )
         TaskStatus taskStatus
 ) {
 }
