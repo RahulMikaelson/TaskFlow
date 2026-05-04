@@ -5,7 +5,7 @@ import com.taskflow.api.dtos.task.TaskRequest;
 import com.taskflow.api.dtos.task.TaskResponse;
 import com.taskflow.api.dtos.task.UpdateTaskDetailsRequest;
 import com.taskflow.api.dtos.task.UpdateTaskStatusRequest;
-import com.taskflow.api.services.TaskService;
+import com.taskflow.api.services.task.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;

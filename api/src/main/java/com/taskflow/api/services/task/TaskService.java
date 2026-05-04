@@ -1,4 +1,4 @@
-package com.taskflow.api.services;
+package com.taskflow.api.services.task;
 
 
 import com.taskflow.api.dtos.task.TaskRequest;
