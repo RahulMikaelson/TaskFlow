@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface TaskService {
     List<TaskResponse> getAllTasks();
 
-    TaskResponse createTask(TaskRequest taskRequest);
+    TaskResponse createTask(UUID projectId,TaskRequest taskRequest);
 
     TaskResponse getTaskById(UUID taskId);
 

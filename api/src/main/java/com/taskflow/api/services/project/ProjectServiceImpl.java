@@ -2,6 +2,7 @@ package com.taskflow.api.services.project;
 
 import com.taskflow.api.dtos.project.ProjectRequest;
 import com.taskflow.api.dtos.project.ProjectResponse;
+import com.taskflow.api.dtos.project.ProjectSummaryResponse;
 import com.taskflow.api.dtos.project.UpdateProjectDetailsRequest;
 import com.taskflow.api.entities.Project;
 import com.taskflow.api.exceptions.ResourceNotFoundException;
@@ -24,19 +25,19 @@ public class ProjectServiceImpl implements ProjectService {
         this.projectMapper = projectMapper;
     }
 
-    private final Project findProjectById(UUID projectId){
+    public Project findProjectById(UUID projectId){
         return projectRepo.findById(projectId).orElseThrow(()->new ResourceNotFoundException("Project not found with Id: "+projectId,"PROJECT_NOT_FOUND"));
     }
 
     @Override
-    public List<ProjectResponse> getAllProjects() {
-        return projectRepo.findAll().stream().map(projectMapper::mapProjectToDto).toList();
+    public List<ProjectSummaryResponse> getAllProjects() {
+        return projectRepo.findAll().stream().map(projectMapper::mapProjectToSummaryDto).toList();
     }
 
     @Override
-    public ProjectResponse createProject(ProjectRequest projectRequest) {
+    public ProjectSummaryResponse createProject(ProjectRequest projectRequest) {
         Project project= projectRepo.save(projectMapper.mapDtoToProject(projectRequest));
-        return  projectMapper.mapProjectToDto(project);
+        return  projectMapper.mapProjectToSummaryDto(project);
     }
 
     @Override
@@ -45,11 +46,11 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectResponse updateProject(UUID projectId, UpdateProjectDetailsRequest projectDetailsRequest) {
+    public ProjectSummaryResponse updateProject(UUID projectId, UpdateProjectDetailsRequest projectDetailsRequest) {
         Project project = findProjectById(projectId);
         project.setProjectName(Objects.requireNonNullElse(projectDetailsRequest.projectName(),project.getProjectName()));
         project.setProjectDescription(Objects.requireNonNullElse(projectDetailsRequest.projectDescription(),project.getProjectDescription()));
-        return projectMapper.mapProjectToDto(projectRepo.save(project));
+        return projectMapper.mapProjectToSummaryDto(projectRepo.save(project));
     }
 
     @Override

@@ -4,10 +4,12 @@ import com.taskflow.api.dtos.task.TaskRequest;
 import com.taskflow.api.dtos.task.TaskResponse;
 import com.taskflow.api.dtos.task.UpdateTaskDetailsRequest;
 import com.taskflow.api.dtos.task.UpdateTaskStatusRequest;
+import com.taskflow.api.entities.Project;
 import com.taskflow.api.entities.Task;
 import com.taskflow.api.exceptions.ResourceNotFoundException;
 import com.taskflow.api.mappers.TaskMapper;
 import com.taskflow.api.repos.TaskRepo;
+import com.taskflow.api.services.project.ProjectService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,10 +20,12 @@ import java.util.UUID;
 public class TaskServiceImpl implements TaskService {
 
     private final TaskRepo taskRepo;
+    private final ProjectService projectService;
     private final TaskMapper taskMapper;
 
-    public TaskServiceImpl(TaskRepo taskRepo, TaskMapper taskMapper) {
+    public TaskServiceImpl(TaskRepo taskRepo, ProjectService projectService, TaskMapper taskMapper) {
         this.taskRepo = taskRepo;
+        this.projectService = projectService;
         this.taskMapper = taskMapper;
     }
 
@@ -35,9 +39,11 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public TaskResponse createTask(TaskRequest taskRequest) {
-        Task task= taskRepo.save(taskMapper.mapDtoToTask(taskRequest));
-        return taskMapper.mapTaskToDto(task);
+    public TaskResponse createTask(UUID projectId,TaskRequest taskRequest) {
+        Project project = projectService.findProjectById(projectId);
+        Task task = taskMapper.mapDtoToTask(taskRequest);
+        task.setProject(project);
+        return taskMapper.mapTaskToDto(taskRepo.save(task));
     }
 
     @Override

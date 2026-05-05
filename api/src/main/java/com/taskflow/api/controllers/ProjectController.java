@@ -3,8 +3,12 @@ package com.taskflow.api.controllers;
 import com.taskflow.api.dtos.error.ErrorResponse;
 import com.taskflow.api.dtos.project.ProjectRequest;
 import com.taskflow.api.dtos.project.ProjectResponse;
+import com.taskflow.api.dtos.project.ProjectSummaryResponse;
 import com.taskflow.api.dtos.project.UpdateProjectDetailsRequest;
+import com.taskflow.api.dtos.task.TaskRequest;
+import com.taskflow.api.dtos.task.TaskResponse;
 import com.taskflow.api.services.project.ProjectService;
+import com.taskflow.api.services.task.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -26,9 +30,11 @@ import java.util.UUID;
 public class ProjectController {
 
     private final ProjectService projectService;
+    private final TaskService taskService;
 
-    public ProjectController(ProjectService projectService) {
+    public ProjectController(ProjectService projectService, TaskService taskService) {
         this.projectService = projectService;
+        this.taskService = taskService;
     }
 
 
@@ -43,9 +49,9 @@ public class ProjectController {
                     )
             )
     )
-    public ResponseEntity<List<ProjectResponse>> getAllTasks() {
-        List<ProjectResponse> projectResponses = projectService.getAllProjects();
-        return new ResponseEntity<>(projectResponses, HttpStatus.OK);
+    public ResponseEntity<List<ProjectSummaryResponse>> getAllProjects() {
+        List<ProjectSummaryResponse> projectSummaryResponses = projectService.getAllProjects();
+        return new ResponseEntity<>(projectSummaryResponses, HttpStatus.OK);
     }
 
     @PostMapping
@@ -67,13 +73,47 @@ public class ProjectController {
             ),
 
     })
-    public ResponseEntity<ProjectResponse> createProject(@RequestBody ProjectRequest projectRequest) {
-        ProjectResponse projectResponse = projectService.createProject(projectRequest);
-        return new ResponseEntity<>(projectResponse, HttpStatus.CREATED);
+    public ResponseEntity<ProjectSummaryResponse> createProject(@RequestBody ProjectRequest projectRequest) {
+        ProjectSummaryResponse projectSummaryResponse = projectService.createProject(projectRequest);
+        return new ResponseEntity<>(projectSummaryResponse, HttpStatus.CREATED);
     }
 
-    @GetMapping("/{projectId}")
-    @Operation(summary = "Get project")
+    @PostMapping("/{projectId}/tasks")
+    @Operation(summary = "Create new task")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    content = @Content(
+                            schema = @Schema(implementation = TaskResponse.class),
+                            mediaType = "application/json"
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponse.class),
+                            mediaType = "application/json"
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponse.class),
+                            mediaType = "application/json"
+                    )
+            ),
+    })
+    public ResponseEntity<TaskResponse> createTask(
+            @Parameter(description = "Id of the project to which task to be added", required = true)
+            @PathVariable UUID projectId,
+            @RequestBody TaskRequest taskRequest
+    ) {
+        TaskResponse task = taskService.createTask(projectId,taskRequest);
+        return new ResponseEntity<>(task, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{projectId}/tasks")
+    @Operation(summary = "Get project tasks")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
@@ -123,13 +163,13 @@ public class ProjectController {
                     )
             )
     })
-    public ResponseEntity<ProjectResponse> updateProjectDetails(
+    public ResponseEntity<ProjectSummaryResponse> updateProjectDetails(
             @Parameter(description = "id of the project that need to be retrieved", required = true)
             @PathVariable UUID projectId,
             @RequestBody UpdateProjectDetailsRequest projectDetailsRequest
     ) {
-        ProjectResponse projectResponse = projectService.updateProject(projectId,projectDetailsRequest);
-        return new ResponseEntity<>(projectResponse,HttpStatus.OK);
+        ProjectSummaryResponse projectSummaryResponse = projectService.updateProject(projectId,projectDetailsRequest);
+        return new ResponseEntity<>(projectSummaryResponse,HttpStatus.OK);
     }
 
     @DeleteMapping("/{projectId}")

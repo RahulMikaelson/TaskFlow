@@ -3,6 +3,7 @@ package com.taskflow.api.dtos.project;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Schema(description = "Project response object")
@@ -30,6 +31,7 @@ public record ProjectResponse(
                 description = "Project creation timestamp (UTC)",
                 example = "2026-05-04T10:15:30Z"
         )
-        Instant updatedAt
+        Instant updatedAt,
+        List<TaskSummaryResponse> tasks
 ) {
 }

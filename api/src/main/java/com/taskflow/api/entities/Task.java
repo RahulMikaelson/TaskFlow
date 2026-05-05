@@ -23,16 +23,25 @@ public class Task {
     @Id
     @GeneratedValue
     private UUID taskId;
+
     @Column(name = "task_name", nullable = false )
     private String taskName;
+
     @Column(name = "task_description" )
     private String taskDescription;
+
     @Enumerated(EnumType.STRING)
     @Column(name="task_status", nullable = false)
     private TaskStatus taskStatus;
+
+    @ManyToOne
+    @JoinColumn(name = "project_id")
+    private Project project;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;

@@ -49,29 +49,6 @@ public class TaskController {
         return new ResponseEntity<>(tasks, HttpStatus.OK);
     }
 
-    @PostMapping
-    @Operation(summary = "Create new task")
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "201",
-                    content = @Content(
-                            schema = @Schema(implementation = TaskResponse.class),
-                            mediaType = "application/json"
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    content = @Content(
-                            schema = @Schema(implementation = ErrorResponse.class),
-                            mediaType = "application/json"
-                    )
-            ),
-    })
-    public ResponseEntity<TaskResponse> createTask(@RequestBody TaskRequest taskRequest) {
-        TaskResponse task = taskService.createTask(taskRequest);
-        return new ResponseEntity<>(task, HttpStatus.CREATED);
-    }
-
     @GetMapping("/{taskId}")
     @Operation(summary = "Get task")
     @ApiResponses({
