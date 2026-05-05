@@ -2,7 +2,7 @@ package com.taskflow.api.controllers;
 
 import com.taskflow.api.dtos.error.ErrorResponse;
 import com.taskflow.api.dtos.task.TaskResponse;
-import com.taskflow.api.dtos.task.UpdateTaskDetailsRequest;
+import com.taskflow.api.dtos.task.UpdateTaskRequest;
 import com.taskflow.api.dtos.task.UpdateTaskStatusRequest;
 import com.taskflow.api.services.task.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -56,7 +56,7 @@ public class TaskController {
         return new ResponseEntity<>(task, HttpStatus.OK);
     }
 
-    @PatchMapping("/{taskId}/updateDetails")
+    @PutMapping("/{taskId}")
     @Operation(summary = "Update task's details")
     @ApiResponses({
             @ApiResponse(
@@ -81,12 +81,12 @@ public class TaskController {
                     )
             )
     })
-    public ResponseEntity<TaskResponse> updateTaskDetails(
+    public ResponseEntity<TaskResponse> updateTask(
             @Parameter(description = "Id of the task that need to be retrieved", required = true)
             @PathVariable UUID taskId,
-            @RequestBody UpdateTaskDetailsRequest taskDetailsRequest
+            @RequestBody UpdateTaskRequest updateTaskRequest
     ) {
-        TaskResponse taskResponse = taskService.updateTaskDetails(taskId, taskDetailsRequest);
+        TaskResponse taskResponse = taskService.updateTask(taskId, updateTaskRequest);
         return new ResponseEntity<>(taskResponse, HttpStatus.OK);
     }
 
@@ -145,5 +145,40 @@ public class TaskController {
     ) {
         taskService.deleteTask(taskId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PatchMapping("/{taskId}/user/{userId}")
+    @Operation(summary = "Assign user")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    content = @Content(
+                            schema = @Schema(implementation = TaskResponse.class),
+                            mediaType = "application/json"
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponse.class),
+                            mediaType = "application/json"
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponse.class),
+                            mediaType = "application/json"
+                    )
+            ),
+    })
+    public  ResponseEntity<TaskResponse> assignUser(
+            @Parameter(description = "The ID of the task the user is being assigned to", required = true)
+            @PathVariable UUID taskId,
+            @Parameter(description = "The ID of the user being assigned to the task.", required = true)
+            @PathVariable UUID userId
+    ){
+        TaskResponse taskResponse = taskService.assignUser(taskId,userId);
+        return new ResponseEntity<>(taskResponse, HttpStatus.OK);
     }
 }

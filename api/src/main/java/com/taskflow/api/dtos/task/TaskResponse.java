@@ -1,5 +1,6 @@
 package com.taskflow.api.dtos.task;
 
+import com.taskflow.api.dtos.user.UserSummaryResponse;
 import com.taskflow.api.enums.TaskStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -28,6 +29,7 @@ public record TaskResponse(
                 example = "TODO"
         )
         TaskStatus taskStatus,
+        UserSummaryResponse user,
         @Schema(
                 description = "Task creation timestamp (UTC)",
                 example = "2026-05-04T10:15:30Z"

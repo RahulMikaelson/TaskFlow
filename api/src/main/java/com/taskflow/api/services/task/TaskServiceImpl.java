@@ -2,14 +2,16 @@ package com.taskflow.api.services.task;
 
 import com.taskflow.api.dtos.task.TaskRequest;
 import com.taskflow.api.dtos.task.TaskResponse;
-import com.taskflow.api.dtos.task.UpdateTaskDetailsRequest;
+import com.taskflow.api.dtos.task.UpdateTaskRequest;
 import com.taskflow.api.dtos.task.UpdateTaskStatusRequest;
 import com.taskflow.api.entities.Project;
 import com.taskflow.api.entities.Task;
+import com.taskflow.api.entities.User;
 import com.taskflow.api.exceptions.ResourceNotFoundException;
 import com.taskflow.api.mappers.TaskMapper;
 import com.taskflow.api.repos.TaskRepo;
 import com.taskflow.api.services.project.ProjectService;
+import com.taskflow.api.services.user.UserService;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
@@ -20,11 +22,13 @@ public class TaskServiceImpl implements TaskService {
 
     private final TaskRepo taskRepo;
     private final ProjectService projectService;
+    private final UserService userService;
     private final TaskMapper taskMapper;
 
-    public TaskServiceImpl(TaskRepo taskRepo, ProjectService projectService, TaskMapper taskMapper) {
+    public TaskServiceImpl(TaskRepo taskRepo, ProjectService projectService, UserService userService, TaskMapper taskMapper) {
         this.taskRepo = taskRepo;
         this.projectService = projectService;
+        this.userService = userService;
         this.taskMapper = taskMapper;
     }
 
@@ -53,10 +57,13 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
-    public TaskResponse updateTaskDetails(UUID taskId, UpdateTaskDetailsRequest taskDetailsRequest) {
+    public TaskResponse updateTask(UUID taskId, UpdateTaskRequest updateTaskRequest) {
+        User user = userService.findUserById(updateTaskRequest.userId());
         Task task= findTaskById(taskId);
-        task.setTaskName(Objects.requireNonNullElse(taskDetailsRequest.taskName(),task.getTaskName()));
-        task.setTaskDescription(Objects.requireNonNullElse(taskDetailsRequest.taskDescription(),task.getTaskDescription()));
+        task.setTaskName(updateTaskRequest.taskName());
+        task.setTaskDescription(updateTaskRequest.taskDescription());
+        task.setTaskStatus(updateTaskRequest.taskStatus());
+        task.setUser(user);
         return taskMapper.mapTaskToDto(taskRepo.save(task));
     }
 
@@ -65,5 +72,13 @@ public class TaskServiceImpl implements TaskService {
         Task task = findTaskById(taskId);
         task.setTaskStatus(Objects.requireNonNullElse(taskStatusRequest.taskStatus(),task.getTaskStatus()));
         return  taskMapper.mapTaskToDto(taskRepo.save(task));
+    }
+
+    @Override
+    public TaskResponse assignUser(UUID taskId, UUID userId) {
+        User user = userService.findUserById(userId);
+        Task task = findTaskById(taskId);
+        task.setUser(user);
+        return taskMapper.mapTaskToDto(taskRepo.save(task));
     }
 }
