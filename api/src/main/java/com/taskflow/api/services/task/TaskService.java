@@ -6,11 +6,9 @@ import com.taskflow.api.dtos.task.TaskResponse;
 import com.taskflow.api.dtos.task.UpdateTaskDetailsRequest;
 import com.taskflow.api.dtos.task.UpdateTaskStatusRequest;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface TaskService {
-    List<TaskResponse> getAllTasks();
 
     TaskResponse createTask(UUID projectId,TaskRequest taskRequest);
 

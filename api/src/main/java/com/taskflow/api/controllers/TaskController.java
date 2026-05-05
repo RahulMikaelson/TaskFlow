@@ -1,14 +1,12 @@
 package com.taskflow.api.controllers;
 
 import com.taskflow.api.dtos.error.ErrorResponse;
-import com.taskflow.api.dtos.task.TaskRequest;
 import com.taskflow.api.dtos.task.TaskResponse;
 import com.taskflow.api.dtos.task.UpdateTaskDetailsRequest;
 import com.taskflow.api.dtos.task.UpdateTaskStatusRequest;
 import com.taskflow.api.services.task.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -18,7 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -32,22 +29,6 @@ public class TaskController {
         this.taskService = taskService;
     }
 
-
-    @GetMapping
-    @Operation(summary = "Get all tasks")
-    @ApiResponse(
-            responseCode = "200",
-            content = @Content(
-                    mediaType = "application/json",
-                    array = @ArraySchema(
-                            schema = @Schema(implementation = TaskResponse.class)
-                    )
-            )
-    )
-    public ResponseEntity<List<TaskResponse>> getAllTasks() {
-        List<TaskResponse> tasks = taskService.getAllTasks();
-        return new ResponseEntity<>(tasks, HttpStatus.OK);
-    }
 
     @GetMapping("/{taskId}")
     @Operation(summary = "Get task")

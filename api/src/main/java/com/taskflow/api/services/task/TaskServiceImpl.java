@@ -12,7 +12,6 @@ import com.taskflow.api.repos.TaskRepo;
 import com.taskflow.api.services.project.ProjectService;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -33,10 +32,6 @@ public class TaskServiceImpl implements TaskService {
         return taskRepo.findById(taskId).orElseThrow(()->new ResourceNotFoundException("Task not found with id: "+taskId,"TASK_NOT_FOUND"));
     }
 
-    @Override
-    public List<TaskResponse> getAllTasks() {
-        return taskRepo.findAll().stream().map(taskMapper::mapTaskToDto).toList();
-    }
 
     @Override
     public TaskResponse createTask(UUID projectId,TaskRequest taskRequest) {
